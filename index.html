@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوق المواشي والحيوانات الأليفة — الجزائر</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-alt: #eef2ec;
+      --text: #182019;
+      --muted: #5c685e;
+      --primary: #1b6b3a;
+      --primary-hover: #14532c;
+      --accent: #d97706;
+      --border: #dce3d9;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(24, 32, 25, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .brand-badge {
+      background: var(--surface-alt);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(27, 107, 58, 0.25);
+      border-color: var(--primary);
+    }
+
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .form-panel.active {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .checks-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checks-row input[type="checkbox"] {
+      width: auto;
+    }
+
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      background: var(--surface-alt);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .price-tag {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .seller-box {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .status-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.info {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .status-msg.success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-msg.error {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>سوق المواشي والحيوانات</span>
+        <span class="brand-badge">الجزائر — 58 ولاية</span>
+      </div>
+      <button id="toggleFormBtn" class="btn btn-primary" type="button">+ أضف إعلانًا</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBox" class="status-msg" role="status"></div>
+
+    <section id="formPanel" class="form-panel" aria-label="إضافة إعلان جديد">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0; font-size:1.15rem;">نشر إعلان جديد</h2>
+        <button id="cancelFormBtn" class="btn btn-secondary" type="button">إغلاق</button>
+      </div>
+
+      <form id="listingForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="title">عنوان الإعلان *</label>
+            <input id="title" name="title" type="text" required placeholder="مثال: كبش أويل فحل / قط شيرازي" />
+          </div>
+
+          <div class="field">
+            <label for="category">الصنف *</label>
+            <select id="category" name="category" required>
+              <option value="أغنام">أغنام</option>
+              <option value="ماعز">ماعز</option>
+              <option value="أبقار">أبقار</option>
+              <option value="خيول">خيول</option>
+              <option value="قطط">قطط</option>
+              <option value="كلاب">كلاب</option>
+              <option value="طيور وعصافير">طيور وعصافير</option>
+              <option value="دواجن">دواجن</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="breed">السلالة / النوع</label>
+            <input id="breed" name="breed" type="text" placeholder="مثال: أولاد جلال، ألبين، براهما..." />
+          </div>
+
+          <div class="field">
+            <label for="age">العمر</label>
+            <input id="age" name="age" type="text" placeholder="مثال: 8 أشهر أو سنتان" />
+          </div>
+
+          <div class="field">
+            <label for="gender">الجنس</label>
+            <select id="gender" name="gender">
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+              <option value="زوج / مجموعة">زوج / مجموعة</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="price">السعر (دج) *</label>
+            <input id="price" name="price" type="number" min="0" step="any" required placeholder="مثال: 65000" />
+          </div>
+
+          <div class="field">
+            <label for="wilaya">الولاية *</label>
+            <select id="wilaya" name="wilaya" required>
+              <option value="01 - أدرار">01 - أدرار</option>
+              <option value="02 - الشلف">02 - الشلف</option>
+              <option value="03 - الأغواط">03 - الأغواط</option>
+              <option value="04 - أم البواقي">04 - أم البواقي</option>
+              <option value="05 - باتنة">05 - باتنة</option>
+              <option value="06 - بجاية">06 - بجاية</option>
+              <option value="07 - بسكرة">07 - بسكرة</option>
+              <option value="08 - بشار">08 - بشار</option>
+              <option value="09 - البليدة">09 - البليدة</option>
+              <option value="10 - البويرة">10 - البويرة</option>
+              <option value="11 - تمنراست">11 - تمنراست</option>
+              <option value="12 - تبسة" selected>12 - تبسة</option>
+              <option value="13 - تلمسان">13 - تلمسان</option>
+              <option value="14 - تيارت">14 - تيارت</option>
+              <option value="15 - تيزي وزو">15 - تيزي وزو</option>
+              <option value="16 - الجزائر">16 - الجزائر</option>
+              <option value="17 - الجلفة">17 - الجلفة</option>
+              <option value="18 - جيجل">18 - جيجل</option>
+              <option value="19 - سطيف">19 - سطيف</option>
+              <option value="20 - سعيدة">20 - سعيدة</option>
+              <option value="21 - سكيكدة">21 - سكيكدة</option>
+              <option value="22 - سيدي بلعباس">22 - سيدي بلعباس</option>
+              <option value="23 - عنابة">23 - عنابة</option>
+              <option value="24 - قالمة">24 - قالمة</option>
+              <option value="25 - قسنطينة">25 - قسنطينة</option>
+              <option value="26 - المدية">26 - المدية</option>
+              <option value="27 - مستغانم">27 - مستغانم</option>
+              <option value="28 - المسيلة">28 - المسيلة</option>
+              <option value="29 - معسكر">29 - معسكر</option>
+              <option value="30 - ورقلة">30 - ورقلة</option>
+              <option value="31 - وهران">31 - وهران</option>
+              <option value="32 - البيض">32 - البيض</option>
+              <option value="33 - إليزي">33 - إليزي</option>
+              <option value="34 - برج بوعريريج">34 - برج بوعريريج</option>
+              <option value="35 - بومرداس">35 - بومرداس</option>
+              <option value="36 - الطارف">36 - الطارف</option>
+              <option value="37 - تندوف">37 - تندوف</option>
+              <option value="38 - تيسمسيلت">38 - تيسمسيلت</option>
+              <option value="39 - الوادي">39 - الوادي</option>
+              <option value="40 - خنشلة">40 - خنشلة</option>
+              <option value="41 - سوق أهراس">41 - سوق أهراس</option>
+              <option value="42 - تيبازة">42 - تيبازة</option>
+              <option value="43 - ميلة">43 - ميلة</option>
+              <option value="44 - عين الدفلى">44 - عين الدفلى</option>
+              <option value="45 - النعامة">45 - النعامة</option>
+              <option value="46 - عين تموشنت">46 - عين تموشنت</option>
+              <option value="47 - غرداية">47 - غرداية</option>
+              <option value="48 - غليزان">48 - غليزان</option>
+              <option value="49 - تيميمون">49 - تيميمون</option>
+              <option value="50 - برج باجي مختار">50 - برج باجي مختار</option>
+              <option value="51 - أولاد جلال">51 - أولاد جلال</option>
+              <option value="52 - بني عباس">52 - بني عباس</option>
+              <option value="53 - إن صالح">53 - إن صالح</option>
+              <option value="54 - إن قزام">54 - إن قزام</option>
+              <option value="55 - تقرت">55 - تقرت</option>
+              <option value="56 - جانت">56 - جانت</option>
+              <option value="57 - المغير">57 - المغير</option>
+              <option value="58 - المنيعة">58 - المنيعة</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="commune">البلدية</label>
+            <input id="commune" name="commune" type="text" placeholder="مثال: الشريعة" />
+          </div>
+
+          <div class="field">
+            <label for="seller_name">اسم البائع *</label>
+            <input id="seller_name" name="seller_name" type="text" required placeholder="الاسم الكامل" />
+          </div>
+
+          <div class="field">
+            <label for="phone">رقم الهاتف *</label>
+            <input id="phone" name="phone" type="tel" required placeholder="05 / 06 / 07..." />
+          </div>
+
+          <div class="field">
+            <label for="imageFile">صورة الإعلان</label>
+            <input id="imageFile" name="imageFile" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label for="description">تفاصيل إضافية</label>
+          <textarea id="description" name="description" rows="3" placeholder="اذكر الحالة الصحية، التغذية، أو شروط البيع..."></textarea>
+        </div>
+
+        <div class="checks-row">
+          <label><input type="checkbox" id="vaccinated" name="vaccinated" /> ملقّح / متابع بيطريًا</label>
+          <label><input type="checkbox" id="purebred" name="purebred" /> سلالة نقية</label>
+          <label><input type="checkbox" id="delivery" name="delivery" /> إمكانية التوصيل</label>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:10px;">
+          <button id="submitBtn" class="btn btn-primary" type="submit">نشر الإعلان الآن</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="filters-card" aria-label="تصفية الإعلانات">
+      <input id="searchInput" type="search" placeholder="ابحث بالعنوان، السلالة، البلدية..." />
+      <select id="categoryFilter">
+        <option value="">كل الأصناف</option>
+        <option value="أغنام">أغنام</option>
+        <option value="ماعز">ماعز</option>
+        <option value="أبقار">أبقار</option>
+        <option value="خيول">خيول</option>
+        <option value="قطط">قطط</option>
+        <option value="كلاب">كلاب</option>
+        <option value="طيور وعصافير">طيور وعصافير</option>
+        <option value="دواجن">دواجن</option>
+      </select>
+      <select id="wilayaFilter">
+        <option value="">كل الولايات</option>
+        <option value="01 - أدرار">01 - أدرار</option>
+        <option value="02 - الشلف">02 - الشلف</option>
+        <option value="03 - الأغواط">03 - الأغواط</option>
+        <option value="04 - أم البواقي">04 - أم البواقي</option>
+        <option value="05 - باتنة">05 - باتنة</option>
+        <option value="06 - بجاية">06 - بجاية</option>
+        <option value="07 - بسكرة">07 - بسكرة</option>
+        <option value="08 - بشار">08 - بشار</option>
+        <option value="09 - البليدة">09 - البليدة</option>
+        <option value="10 - البويرة">10 - البويرة</option>
+        <option value="11 - تمنراست">11 - تمنراست</option>
+        <option value="12 - تبسة">12 - تبسة</option>
+        <option value="13 - تلمسان">13 - تلمسان</option>
+        <option value="14 - تيارت">14 - تيارت</option>
+        <option value="15 - تيزي وزو">15 - تيزي وزو</option>
+        <option value="16 - الجزائر">16 - الجزائر</option>
+        <option value="17 - الجلفة">17 - الجلفة</option>
+        <option value="18 - جيجل">18 - جيجل</option>
+        <option value="19 - سطيف">19 - سطيف</option>
+        <option value="20 - سعيدة">20 - سعيدة</option>
+        <option value="21 - سكيكدة">21 - سكيكدة</option>
+        <option value="22 - سيدي بلعباس">22 - سيدي بلعباس</option>
+        <option value="23 - عنابة">23 - عنابة</option>
+        <option value="24 - قالمة">24 - قالمة</option>
+        <option value="25 - قسنطينة">25 - قسنطينة</option>
+        <option value="26 - المدية">26 - المدية</option>
+        <option value="27 - مستغانم">27 - مستغانم</option>
+        <option value="28 - المسيلة">28 - المسيلة</option>
+        <option value="29 - معسكر">29 - معسكر</option>
+        <option value="30 - ورقلة">30 - ورقلة</option>
+        <option value="31 - وهران">31 - وهران</option>
+        <option value="32 - البيض">32 - البيض</option>
+        <option value="33 - إليزي">33 - إليزي</option>
+        <option value="34 - برج بوعريريج">34 - برج بوعريريج</option>
+        <option value="35 - بومرداس">35 - بومرداس</option>
+        <option value="36 - الطارف">36 - الطارف</option>
+        <option value="37 - تندوف">37 - تندوف</option>
+        <option value="38 - تيسمسيلت">38 - تيسمسيلت</option>
+        <option value="39 - الوادي">39 - الوادي</option>
+        <option value="40 - خنشلة">40 - خنشلة</option>
+        <option value="41 - سوق أهراس">41 - سوق أهراس</option>
+        <option value="42 - تيبازة">42 - تيبازة</option>
+        <option value="43 - ميلة">43 - ميلة</option>
+        <option value="44 - عين الدفلى">44 - عين الدفلى</option>
+        <option value="45 - النعامة">45 - النعامة</option>
+        <option value="46 - عين تموشنت">46 - عين تموشنت</option>
+        <option value="47 - غرداية">47 - غرداية</option>
+        <option value="48 - غليزان">48 - غليزان</option>
+        <option value="49 - تيميمون">49 - تيميمون</option>
+        <option value="50 - برج باجي مختار">50 - برج باجي مختار</option>
+        <option value="51 - أولاد جلال">51 - أولاد جلال</option>
+        <option value="52 - بني عباس">52 - بني عباس</option>
+        <option value="53 - إن صالح">53 - إن صالح</option>
+        <option value="54 - إن قزام">54 - إن قزام</option>
+        <option value="55 - تقرت">55 - تقرت</option>
+        <option value="56 - جانت">56 - جانت</option>
+        <option value="57 - المغير">57 - المغير</option>
+        <option value="58 - المنيعة">58 - المنيعة</option>
+      </select>
+    </section>
+
+    <section id="listingsGrid" class="listings-grid" aria-label="قائمة الإعلانات"></section>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://jytnvdwswhwsqxsbbfkl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_j-ikcvGIyYNviq8YHluLtA_r2li1OiF';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const statusBox = document.getElementById('statusBox');
+    const formPanel = document.getElementById('formPanel');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const cancelFormBtn = document.getElementById('cancelFormBtn');
+    const listingForm = document.getElementById('listingForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const listingsGrid = document.getElementById('listingsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const wilayaFilter = document.getElementById('wilayaFilter');
+
+    let allListings = [];
+
+    function showStatus(message, type = 'info') {
+      statusBox.textContent = message;
+      statusBox.className = `status-msg show ${type}`;
+    }
+
+    function escapeHtml(value = '') {
+      const div = document.createElement('div');
+      div.textContent = String(value);
+      return div.innerHTML;
+    }
+
+    function isSafeImageUrl(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function formatPrice(price) {
+      const num = Number(price);
+      if (Number.isNaN(num)) return `${escapeHtml(price)} دج`;
+      return `${num.toLocaleString('ar-DZ')} دج`;
+    }
+
+    function renderListings(items) {
+      if (!items.length) {
+        listingsGrid.innerHTML = `<p class="meta">لا توجد إعلانات مطابقة حاليًا.</p>`;
+        return;
+      }
+
+      listingsGrid.innerHTML = items.map((item) => {
+        const imgHtml = isSafeImageUrl(item.image_url)
+          ? `<img class="card-img" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy" />`
+          : `<div class="card-img" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;">بدون صورة</div>`;
+
+        const tags = [
+          item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : '',
+          item.breed ? `<span class="tag">${escapeHtml(item.breed)}</span>` : '',
+          item.age ? `<span class="tag">العمر: ${escapeHtml(item.age)}</span>` : '',
+          item.gender ? `<span class="tag">${escapeHtml(item.gender)}</span>` : '',
+          item.vaccinated ? `<span class="tag">ملقّح</span>` : '',
+          item.purebred ? `<span class="tag">سلالة نقية</span>` : '',
+          item.delivery ? `<span class="tag">توصيل</span>` : ''
+        ].filter(Boolean).join('');
+
+        const locationText = [item.wilaya, item.commune].filter(Boolean).join(' — ');
+
+        return `
+          <article class="card">
+            ${imgHtml}
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                <span class="price-tag">${formatPrice(item.price)}</span>
+              </div>
+              <div class="meta">${escapeHtml(locationText)}</div>
+              <div class="tags">${tags}</div>
+              ${item.description ? `<p class="meta" style="margin:2px 0 0;">${escapeHtml(item.description)}</p>` : ''}
+              <div class="seller-box">
+                <span>${escapeHtml(item.seller_name)}</span>
+                <a href="tel:${escapeHtml(item.phone)}" style="color:var(--primary);text-decoration:none;">${escapeHtml(item.phone)}</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const wil = wilayaFilter.value;
+
+      const filtered = allListings.filter((item) => {
+        const matchesCategory = !cat || item.category === cat;
+        const matchesWilaya = !wil || item.wilaya === wil;
+        const haystack = [
+          item.title,
+          item.category,
+          item.breed,
+          item.wilaya,
+          item.commune,
+          item.description
+        ].filter(Boolean).join(' ').toLowerCase();
+        const matchesSearch = !q || haystack.includes(q);
+        return matchesCategory && matchesWilaya && matchesSearch;
+      });
+
+      renderListings(filtered);
+    }
+
+    async function loadListings() {
+      showStatus('جاري تحميل الإعلانات...', 'info');
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showStatus(`تعذر تحميل الإعلانات: ${error.message}`, 'error');
+        return;
+      }
+
+      allListings = data || [];
+      statusBox.className = 'status-msg';
+      applyFilters();
+    }
+
+    async function uploadListingImage(file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('listing-images')
+        .upload(filePath, file, {
+          contentType: file.type || 'image/jpeg',
+          upsert: false
+        });
+
+      if (uploadError) {
+        throw new Error(`فشل رفع الصورة: ${uploadError.message}`);
+      }
+
+      const { data } = supabase.storage
+        .from('listing-images')
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    }
+
+    toggleFormBtn.addEventListener('click', () => {
+      formPanel.classList.toggle('active');
+    });
+
+    cancelFormBtn.addEventListener('click', () => {
+      formPanel.classList.remove('active');
+    });
+
+    listingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري النشر...';
+
+      try {
+        const imageInput = document.getElementById('imageFile');
+        const file = imageInput.files && imageInput.files[0] ? imageInput.files[0] : null;
+        let imageUrl = null;
+
+        if (file) {
+          showStatus('جاري رفع الصورة إلى التخزين السحابي...', 'info');
+          imageUrl = await uploadListingImage(file);
+        }
+
+        const newListing = {
+          title: document.getElementById('title').value.trim(),
+          category: document.getElementById('category').value,
+          breed: document.getElementById('breed').value.trim() || null,
+          age: document.getElementById('age').value.trim() || null,
+          gender: document.getElementById('gender').value || null,
+          price: Number(document.getElementById('price').value || 0),
+          wilaya: document.getElementById('wilaya').value,
+          commune: document.getElementById('commune').value.trim() || null,
+          seller_name: document.getElementById('seller_name').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          vaccinated: document.getElementById('vaccinated').checked,
+          purebred: document.getElementById('purebred').checked,
+          delivery: document.getElementById('delivery').checked,
+          description: document.getElementById('description').value.trim() || null,
+          image_url: imageUrl
+        };
+
+        const { error } = await supabase
+          .from('listings')
+          .insert([newListing]);
+
+        if (error) {
+          throw new Error(`فشل حفظ الإعلان: ${error.message}`);
+        }
+
+        listingForm.reset();
+        formPanel.classList.remove('active');
+        showStatus('تم نشر الإعلان بنجاح.', 'success');
+        await loadListings();
+      } catch (err) {
+        showStatus(err.message || 'حدث خطأ أثناء نشر الإعلان.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'نشر الإعلان الآن';
+      }
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    categoryFilter.addEventListener('change', applyFilters);
+    wilayaFilter.addEventListener('change', applyFilters);
+
+    loadListings();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Animalkniss</title>
+
+  <!-- 1. أضف هذه الأسطر هنا قبل إغلاق </head> -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <meta name="theme-color" content="#16a34a" />
+</head>
+<body>
+
+  <!-- هنا يوجد محتوى موقعك الحالي... لا تغيّره -->
+
+  <!-- 2. أضف هذا الكود هنا قبل إغلاق </body> مباشرة -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js");
+      });
+    }
+  </script>
+</body>
+</html>
