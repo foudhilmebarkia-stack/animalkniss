@@ -576,4 +576,919 @@
       </div>
 
       <form id="listingForm">
-        
+        <div class="form-grid">
+          <div class="field">
+            <label for="title" data-i18n="titleLabel">عنوان الإعلان *</label>
+            <input id="title" name="title" type="text" required data-i18n-placeholder="titlePlaceholder" placeholder="مثال: كبش أويل فحل / قط شيرازي" />
+          </div>
+
+          <div class="field">
+            <label for="category" data-i18n="categoryLabel">الصنف *</label>
+            <select id="category" name="category" required></select>
+          </div>
+
+          <div class="field">
+            <label for="breed" data-i18n="breedLabel">السلالة / النوع</label>
+            <input id="breed" name="breed" type="text" data-i18n-placeholder="breedPlaceholder" placeholder="مثال: أولاد جلال، ألبين، براهما..." />
+          </div>
+
+          <div class="field">
+            <label for="age" data-i18n="ageLabel">العمر</label>
+            <input id="age" name="age" type="text" data-i18n-placeholder="agePlaceholder" placeholder="مثال: 8 أشهر أو سنتان" />
+          </div>
+
+          <div class="field">
+            <label for="gender" data-i18n="genderLabel">الجنس</label>
+            <select id="gender" name="gender"></select>
+          </div>
+
+          <div class="field">
+            <label for="price" data-i18n="priceLabel">السعر (دج) *</label>
+            <input id="price" name="price" type="number" min="0" step="any" required data-i18n-placeholder="pricePlaceholder" placeholder="مثال: 65000" />
+          </div>
+
+          <div class="field">
+            <label for="wilaya" data-i18n="wilayaLabel">الولاية *</label>
+            <select id="wilaya" name="wilaya" required></select>
+          </div>
+
+          <div class="field">
+            <label for="commune" data-i18n="communeLabel">البلدية</label>
+            <input id="commune" name="commune" type="text" data-i18n-placeholder="communePlaceholder" placeholder="مثال: الشريعة" />
+          </div>
+
+          <div class="field">
+            <label for="seller_name" data-i18n="sellerNameLabel">اسم البائع *</label>
+            <input id="seller_name" name="seller_name" type="text" required data-i18n-placeholder="sellerNamePlaceholder" placeholder="الاسم الكامل" />
+          </div>
+
+          <div class="field">
+            <label for="phone" data-i18n="phoneLabel">رقم الهاتف *</label>
+            <input id="phone" name="phone" type="tel" required data-i18n-placeholder="phonePlaceholder" placeholder="05 / 06 / 07..." />
+          </div>
+
+          <div class="field">
+            <label for="imageFile" data-i18n="imageLabel">صور الإعلان (حتى 6 صور)</label>
+            <div class="media-picker-row">
+              <input id="imageFile" name="imageFiles" type="file" accept="image/*" multiple />
+              <button id="openCameraBtn" class="btn btn-secondary camera-btn" type="button" data-i18n="cameraBtn">📷 كاميرا</button>
+              <input id="cameraFile" class="sr-only-file" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" />
+            </div>
+            <span class="field-hint" data-i18n="imageHint">اختر من المعرض أو اضغط «كاميرا» للتصوير المباشر.</span>
+          </div>
+        </div>
+
+        <div id="imagePreviewStrip" class="preview-strip" aria-live="polite"></div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="description" data-i18n="descriptionLabel">تفاصيل إضافية</label>
+          <textarea id="description" name="description" rows="3" data-i18n-placeholder="descriptionPlaceholder" placeholder="اذكر الحالة الصحية، التغذية، أو شروط البيع..."></textarea>
+        </div>
+
+        <div class="checks-row">
+          <label><input type="checkbox" id="vaccinated" name="vaccinated" /> <span data-i18n="vaccinatedLabel">ملقّح / متابع بيطريًا</span></label>
+          <label><input type="checkbox" id="purebred" name="purebred" /> <span data-i18n="purebredLabel">سلالة نقية</span></label>
+          <label><input type="checkbox" id="delivery" name="delivery" /> <span data-i18n="deliveryLabel">إمكانية التوصيل</span></label>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button id="submitBtn" class="btn btn-primary" type="submit" data-i18n="submitBtn">نشر الإعلان الآن</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="filters-card" aria-label="Filter listings">
+      <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث بالعنوان، السلالة، البلدية..." />
+      <select id="categoryFilter"></select>
+      <select id="wilayaFilter"></select>
+    </section>
+
+    <section id="listingsGrid" class="listings-grid" aria-label="Listings"></section>
+
+    <div id="loadMoreWrap" class="load-more-wrap">
+      <button id="loadMoreBtn" type="button" class="btn btn-secondary" data-i18n="loadMoreBtn">عرض المزيد من الإعلانات</button>
+    </div>
+  </main>
+
+  <dialog id="listingDialog" class="listing-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-header">
+      <h2 id="dialogTitle"></h2>
+      <button id="closeDialogBtn" class="btn btn-secondary" type="button" data-i18n="closeBtn">إغلاق</button>
+    </div>
+    <div id="dialogBody" class="dialog-body"></div>
+  </dialog>
+
+  <div id="install-banner">
+    <button id="install-btn" type="button" data-i18n="installApp">📲 ثبّت تطبيق Animalkniss</button>
+    <button id="dismiss-install" type="button" aria-label="Close">×</button>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    (() => {
+      const SUPABASE_URL = 'https://jytnvdwswhwsqxsbbfkl.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_j-ikcvGIyYNviq8YHluLtA_r2li1OiF';
+      const BUCKET = 'listing-images';
+      const PAGE_SIZE = 12;
+      const MAX_IMAGES = 6;
+      const MAX_FILE_BYTES = 10 * 1024 * 1024;
+      const MAX_DIM = 1280;
+
+      const WILAYAS = [
+        ["01","أدرار","Adrar"],["02","الشلف","Chlef"],["03","الأغواط","Laghouat"],["04","أم البواقي","Oum El Bouaghi"],
+        ["05","باتنة","Batna"],["06","بجاية","Béjaïa"],["07","بسكرة","Biskra"],["08","بشار","Béchar"],
+        ["09","البليدة","Blida"],["10","البويرة","Bouira"],["11","تمنراست","Tamanrasset"],["12","تبسة","Tébessa"],
+        ["13","تلمسان","Tlemcen"],["14","تيارت","Tiaret"],["15","تيزي وزو","Tizi Ouzou"],["16","الجزائر","Alger"],
+        ["17","الجلفة","Djelfa"],["18","جيجل","Jijel"],["19","سطيف","Sétif"],["20","سعيدة","Saïda"],
+        ["21","سكيكدة","Skikda"],["22","سيدي بلعباس","Sidi Bel Abbès"],["23","عنابة","Annaba"],["24","قالمة","Guelma"],
+        ["25","قسنطينة","Constantine"],["26","المدية","Médéa"],["27","مستغانم","Mostaganem"],["28","المسيلة","M'Sila"],
+        ["29","معسكر","Mascara"],["30","ورقلة","Ouargla"],["31","وهران","Oran"],["32","البيض","El Bayadh"],
+        ["33","إليزي","Illizi"],["34","برج بوعريريج","Bordj Bou Arréridj"],["35","بومرداس","Boumerdès"],["36","الطارف","El Tarf"],
+        ["37","تندوف","Tindouf"],["38","تيسمسيلت","Tissemsilt"],["39","الوادي","El Oued"],["40","خنشلة","Khenchela"],
+        ["41","سوق أهراس","Souk Ahras"],["42","تيبازة","Tipaza"],["43","ميلة","Mila"],["44","عين الدفلى","Aïn Defla"],
+        ["45","النعامة","Naâma"],["46","عين تموشنت","Aïn Témouchent"],["47","غرداية","Ghardaïa"],["48","غليزان","Relizane"],
+        ["49","تيميمون","Timimoun"],["50","برج باجي مختار","Bordj Badji Mokhtar"],["51","أولاد جلال","Ouled Djellal"],["52","بني عباس","Béni Abbès"],
+        ["53","إن صالح","In Salah"],["54","إن قزام","In Guezzam"],["55","تقرت","Touggourt"],["56","جانت","Djanet"],
+        ["57","المغير","El M'Ghair"],["58","المنيعة","El Meniaa"]
+      ];
+
+      const WILAYA_MAP = new Map(WILAYAS.map(([code, ar, lat]) => [code, { ar, lat }]));
+      const CATEGORIES = ['أغنام', 'ماعز', 'أبقار', 'خيول', 'قطط', 'كلاب', 'طيور وعصافير', 'دواجن'];
+      const GENDERS = ['ذكر', 'أنثى', 'زوج / مجموعة'];
+
+      const T = {
+        ar: {
+          dir: 'rtl', locale: 'ar-DZ',
+          pageTitle: 'سوق المواشي والحيوانات الأليفة — الجزائر',
+          brandName: 'سوق المواشي والحيوانات',
+          brandBadge: 'الجزائر — 58 ولاية',
+          addListingBtn: '+ أضف إعلانًا',
+          publishTitle: 'نشر إعلان جديد',
+          closeBtn: 'إغلاق',
+          titleLabel: 'عنوان الإعلان *',
+          titlePlaceholder: 'مثال: كبش أويل فحل / قط شيرازي',
+          categoryLabel: 'الصنف *',
+          breedLabel: 'السلالة / النوع',
+          breedPlaceholder: 'مثال: أولاد جلال، ألبين، براهما...',
+          ageLabel: 'العمر',
+          agePlaceholder: 'مثال: 8 أشهر أو سنتان',
+          genderLabel: 'الجنس',
+          priceLabel: 'السعر (دج) *',
+          pricePlaceholder: 'مثال: 65000',
+          wilayaLabel: 'الولاية *',
+          communeLabel: 'البلدية',
+          communePlaceholder: 'مثال: الشريعة',
+          sellerNameLabel: 'اسم البائع *',
+          sellerNamePlaceholder: 'الاسم الكامل',
+          phoneLabel: 'رقم الهاتف *',
+          phonePlaceholder: '05 / 06 / 07...',
+          imageLabel: 'صور الإعلان (حتى 6 صور)',
+          cameraBtn: '📷 كاميرا',
+          imageHint: 'اختر من المعرض أو اضغط «كاميرا» للتصوير المباشر.',
+          descriptionLabel: 'تفاصيل إضافية',
+          descriptionPlaceholder: 'اذكر الحالة الصحية، التغذية، أو شروط البيع...',
+          vaccinatedLabel: 'ملقّح / متابع بيطريًا',
+          purebredLabel: 'سلالة نقية',
+          deliveryLabel: 'إمكانية التوصيل',
+          submitBtn: 'نشر الإعلان الآن',
+          submittingBtn: 'جاري النشر...',
+          searchPlaceholder: 'ابحث بالعنوان، السلالة، البلدية...',
+          allCategories: 'كل الأصناف',
+          allWilayas: 'كل الولايات',
+          loadMoreBtn: 'عرض المزيد من الإعلانات',
+          noListings: 'لا توجد إعلانات مطابقة حاليًا.',
+          noImage: 'بدون صورة',
+          agePrefix: 'العمر',
+          breedPrefix: 'السلالة',
+          genderPrefix: 'الجنس',
+          sellerPrefix: 'البائع',
+          locationPrefix: 'الموقع',
+          vaccinatedTag: 'ملقّح',
+          purebredTag: 'سلالة نقية',
+          deliveryTag: 'توصيل',
+          currency: 'دج',
+          photosCount: '{n} صور',
+          viewDetails: 'التفاصيل',
+          callSeller: 'اتصال بالبائع',
+          shareListing: 'مشاركة الرابط',
+          linkCopied: 'تم نسخ رابط الإعلان.',
+          tooManyImages: 'الحد الأقصى {max} صور لكل إعلان.',
+          invalidImageType: 'يرجى اختيار صور صالحة فقط.',
+          imageTooLarge: 'حجم الصورة يتجاوز 10 ميغابايت.',
+          loadingListings: 'جاري تحميل الإعلانات...',
+          loadError: 'تعذر تحميل الإعلانات: {msg}',
+          uploadingImage: 'جاري رفع الصورة {current} من {total}...',
+          uploadError: 'فشل رفع الصورة: {msg}',
+          saveError: 'فشل حفظ الإعلان: {msg}',
+          publishSuccess: 'تم نشر الإعلان بنجاح.',
+          genericError: 'حدث خطأ أثناء نشر الإعلان.',
+          installApp: '📲 ثبّت تطبيق Animalkniss',
+          categories: { 'أغنام': 'أغنام', 'ماعز': 'ماعز', 'أبقار': 'أبقار', 'خيول': 'خيول', 'قطط': 'قطط', 'كلاب': 'كلاب', 'طيور وعصافير': 'طيور وعصافير', 'دواجن': 'دواجن' },
+          genders: { 'ذكر': 'ذكر', 'أنثى': 'أنثى', 'زوج / مجموعة': 'زوج / مجموعة' }
+        },
+        fr: {
+          dir: 'ltr', locale: 'fr-DZ',
+          pageTitle: 'Marché du Bétail et Animaux — Algérie',
+          brandName: 'Marché du Bétail & Animaux',
+          brandBadge: 'Algérie — 58 Wilayas',
+          addListingBtn: '+ Publier une annonce',
+          publishTitle: 'Publier une nouvelle annonce',
+          closeBtn: 'Fermer',
+          titleLabel: 'Titre de l’annonce *',
+          titlePlaceholder: 'Ex. : Bélier Ouled Djellal / Chat Persan',
+          categoryLabel: 'Catégorie *',
+          breedLabel: 'Race / Type',
+          breedPlaceholder: 'Ex. : Ouled Djellal, Alpine, Brahma...',
+          ageLabel: 'Âge',
+          agePlaceholder: 'Ex. : 8 mois ou 2 ans',
+          genderLabel: 'Sexe',
+          priceLabel: 'Prix (DZD) *',
+          pricePlaceholder: 'Ex. : 65000',
+          wilayaLabel: 'Wilaya *',
+          communeLabel: 'Commune',
+          communePlaceholder: 'Ex. : Cheria',
+          sellerNameLabel: 'Nom du vendeur *',
+          sellerNamePlaceholder: 'Nom complet',
+          phoneLabel: 'Téléphone *',
+          phonePlaceholder: '05 / 06 / 07...',
+          imageLabel: 'Photos (jusqu’à 6)',
+          cameraBtn: '📷 Caméra',
+          imageHint: 'Choisissez dans la galerie ou appuyez sur « Caméra » pour photographier.',
+          descriptionLabel: 'Détails supplémentaires',
+          descriptionPlaceholder: 'Précisez l’état de santé, l’alimentation ou les conditions...',
+          vaccinatedLabel: 'Vacciné / Suivi vétérinaire',
+          purebredLabel: 'Race pure',
+          deliveryLabel: 'Livraison possible',
+          submitBtn: 'Publier maintenant',
+          submittingBtn: 'Publication...',
+          searchPlaceholder: 'Rechercher par titre, race, commune...',
+          allCategories: 'Toutes les catégories',
+          allWilayas: 'Toutes les wilayas',
+          loadMoreBtn: 'Afficher plus d’annonces',
+          noListings: 'Aucune annonce correspondante.',
+          noImage: 'Sans photo',
+          agePrefix: 'Âge',
+          breedPrefix: 'Race',
+          genderPrefix: 'Sexe',
+          sellerPrefix: 'Vendeur',
+          locationPrefix: 'Lieu',
+          vaccinatedTag: 'Vacciné',
+          purebredTag: 'Race pure',
+          deliveryTag: 'Livraison',
+          currency: 'DA',
+          photosCount: '{n} photos',
+          viewDetails: 'Détails',
+          callSeller: 'Appeler',
+          shareListing: 'Partager',
+          linkCopied: 'Lien copié.',
+          tooManyImages: 'Maximum {max} photos par annonce.',
+          invalidImageType: 'Fichiers image valides uniquement.',
+          imageTooLarge: 'Image supérieure à 10 Mo.',
+          loadingListings: 'Chargement des annonces...',
+          loadError: 'Erreur de chargement : {msg}',
+          uploadingImage: 'Envoi photo {current}/{total}...',
+          uploadError: 'Échec envoi image : {msg}',
+          saveError: 'Échec enregistrement : {msg}',
+          publishSuccess: 'Annonce publiée avec succès.',
+          genericError: 'Erreur lors de la publication.',
+          installApp: '📲 Installer Animalkniss',
+          categories: { 'أغنام': 'Ovins', 'ماعز': 'Caprins', 'أبقار': 'Bovins', 'خيول': 'Chevaux', 'قطط': 'Chats', 'كلاب': 'Chiens', 'طيور وعصافير': 'Oiseaux', 'دواجن': 'Volaille' },
+          genders: { 'ذكر': 'Mâle', 'أنثى': 'Femelle', 'زوج / مجموعة': 'Couple / Lot' }
+        },
+        en: {
+          dir: 'ltr', locale: 'en-DZ',
+          pageTitle: 'Livestock & Pets Market — Algeria',
+          brandName: 'Livestock & Pets Market',
+          brandBadge: 'Algeria — 58 Wilayas',
+          addListingBtn: '+ Post Listing',
+          publishTitle: 'Post a New Listing',
+          closeBtn: 'Close',
+          titleLabel: 'Listing Title *',
+          titlePlaceholder: 'e.g. Ouled Djellal Ram / Persian Cat',
+          categoryLabel: 'Category *',
+          breedLabel: 'Breed / Type',
+          breedPlaceholder: 'e.g. Ouled Djellal, Alpine, Brahma...',
+          ageLabel: 'Age',
+          agePlaceholder: 'e.g. 8 months or 2 years',
+          genderLabel: 'Sex',
+          priceLabel: 'Price (DZD) *',
+          pricePlaceholder: 'e.g. 65000',
+          wilayaLabel: 'Wilaya *',
+          communeLabel: 'Commune',
+          communePlaceholder: 'e.g. Cheria',
+          sellerNameLabel: 'Seller Name *',
+          sellerNamePlaceholder: 'Full name',
+          phoneLabel: 'Phone Number *',
+          phonePlaceholder: '05 / 06 / 07...',
+          imageLabel: 'Photos (up to 6)',
+          cameraBtn: '📷 Camera',
+          imageHint: 'Pick from gallery or tap “Camera” to take a live photo.',
+          descriptionLabel: 'Additional Details',
+          descriptionPlaceholder: 'Mention health status, feeding, or sale terms...',
+          vaccinatedLabel: 'Vaccinated / Vet-checked',
+          purebredLabel: 'Purebred',
+          deliveryLabel: 'Delivery available',
+          submitBtn: 'Publish Listing',
+          submittingBtn: 'Publishing...',
+          searchPlaceholder: 'Search by title, breed, commune...',
+          allCategories: 'All Categories',
+          allWilayas: 'All Wilayas',
+          loadMoreBtn: 'Load More Listings',
+          noListings: 'No matching listings found.',
+          noImage: 'No photo',
+          agePrefix: 'Age',
+          breedPrefix: 'Breed',
+          genderPrefix: 'Sex',
+          sellerPrefix: 'Seller',
+          locationPrefix: 'Location',
+          vaccinatedTag: 'Vaccinated',
+          purebredTag: 'Purebred',
+          deliveryTag: 'Delivery',
+          currency: 'DZD',
+          photosCount: '{n} photos',
+          viewDetails: 'Details',
+          callSeller: 'Call Seller',
+          shareListing: 'Share Link',
+          linkCopied: 'Link copied.',
+          tooManyImages: 'Up to {max} photos allowed.',
+          invalidImageType: 'Valid image files only.',
+          imageTooLarge: 'Image exceeds 10 MB limit.',
+          loadingListings: 'Loading listings...',
+          loadError: 'Failed to load: {msg}',
+          uploadingImage: 'Uploading photo {current} of {total}...',
+          uploadError: 'Image upload failed: {msg}',
+          saveError: 'Failed to save: {msg}',
+          publishSuccess: 'Listing published successfully.',
+          genericError: 'Error while publishing.',
+          installApp: '📲 Install Animalkniss',
+          categories: { 'أغنام': 'Sheep', 'ماعز': 'Goats', 'أبقار': 'Cattle', 'خيول': 'Horses', 'قطط': 'Cats', 'كلاب': 'Dogs', 'طيور وعصافير': 'Birds', 'دواجن': 'Poultry' },
+          genders: { 'ذكر': 'Male', 'أنثى': 'Female', 'زوج / مجموعة': 'Pair / Group' }
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const statusBox = $('statusBox');
+      const formPanel = $('formPanel');
+      const listingForm = $('listingForm');
+      const submitBtn = $('submitBtn');
+      const imageFileInput = $('imageFile');
+      const openCameraBtn = $('openCameraBtn');
+      const cameraFileInput = $('cameraFile');
+      const imagePreviewStrip = $('imagePreviewStrip');
+      const listingsGrid = $('listingsGrid');
+      const loadMoreWrap = $('loadMoreWrap');
+      const searchInput = $('searchInput');
+      const categoryFilter = $('categoryFilter');
+      const wilayaFilter = $('wilayaFilter');
+      const categorySelect = $('category');
+      const genderSelect = $('gender');
+      const wilayaSelect = $('wilaya');
+      const listingDialog = $('listingDialog');
+      const dialogTitle = $('dialogTitle');
+      const dialogBody = $('dialogBody');
+      const langBtns = document.querySelectorAll('.lang-btn');
+      const i18nNodes = document.querySelectorAll('[data-i18n]');
+      const placeholderNodes = document.querySelectorAll('[data-i18n-placeholder]');
+
+      const savedLang = localStorage.getItem('animalkniss_lang');
+      let lang = T[savedLang] ? savedLang : 'ar';
+      let allListings = [];
+      let filteredListings = [];
+      let visibleLimit = PAGE_SIZE;
+      let selectedFiles = [];
+      let previewUrls = [];
+      let formSelectsBuilt = false;
+      let activeListing = null;
+      let activePhotoIdx = 0;
+      let lastTrigger = null;
+      let isSubmitting = false;
+
+      function tr(key, vars) {
+        let s = T[lang][key] ?? T.ar[key] ?? key;
+        if (vars) {
+          for (const k in vars) s = s.replace(`{${k}}`, vars[k]);
+        }
+        return s;
+      }
+
+      function formatWilaya(code, targetLang = lang) {
+        const w = WILAYA_MAP.get(code);
+        if (!w) return code || '';
+        return targetLang === 'ar' ? `${code} - ${w.ar}` : `${code} - ${w.lat}`;
+      }
+
+      function resolveWilayaCode(raw = '') {
+        const m = String(raw).trim().match(/^(\d{2})/);
+        if (m) return m[1];
+        const low = String(raw).trim().toLowerCase();
+        for (const [code, ar, lat] of WILAYAS) {
+          if (ar.toLowerCase() === low || lat.toLowerCase() === low) return code;
+        }
+        return raw;
+      }
+
+      function initFilterSelectsOnce() {
+        categoryFilter.innerHTML =
+          `<option value="">${tr('allCategories')}</option>` +
+          CATEGORIES.map((c) => `<option value="${c}">${T[lang].categories[c]}</option>`).join('');
+
+        wilayaFilter.innerHTML =
+          `<option value="">${tr('allWilayas')}</option>` +
+          WILAYAS.map(([code]) => `<option value="${code}">${formatWilaya(code)}</option>`).join('');
+      }
+
+      function ensureFormSelectsBuilt() {
+        if (formSelectsBuilt) return;
+        categorySelect.innerHTML = CATEGORIES.map((c) => `<option value="${c}">${T[lang].categories[c]}</option>`).join('');
+        genderSelect.innerHTML = GENDERS.map((g) => `<option value="${g}">${T[lang].genders[g]}</option>`).join('');
+        wilayaSelect.innerHTML = WILAYAS.map(([code]) => `<option value="${code}"${code === '12' ? ' selected' : ''}>${formatWilaya(code)}</option>`).join('');
+        formSelectsBuilt = true;
+      }
+
+      function updateSelectOptionLabels() {
+        const dict = T[lang];
+        if (categoryFilter.options.length) {
+          categoryFilter.options[0].textContent = dict.allCategories;
+          for (let i = 1; i < categoryFilter.options.length; i++) {
+            const opt = categoryFilter.options[i];
+            opt.textContent = dict.categories[opt.value] || opt.value;
+          }
+        }
+        if (wilayaFilter.options.length) {
+          wilayaFilter.options[0].textContent = dict.allWilayas;
+          for (let i = 1; i < wilayaFilter.options.length; i++) {
+            const opt = wilayaFilter.options[i];
+            opt.textContent = formatWilaya(opt.value);
+          }
+        }
+        if (formSelectsBuilt) {
+          for (const opt of categorySelect.options) opt.textContent = dict.categories[opt.value] || opt.value;
+          for (const opt of genderSelect.options) opt.textContent = dict.genders[opt.value] || opt.value;
+          for (const opt of wilayaSelect.options) opt.textContent = formatWilaya(opt.value);
+        }
+      }
+
+      function applyLanguage(nextLang) {
+        lang = T[nextLang] ? nextLang : 'ar';
+        localStorage.setItem('animalkniss_lang', lang);
+        const dict = T[lang];
+
+        document.documentElement.lang = lang;
+        document.documentElement.dir = dict.dir;
+        document.title = dict.pageTitle;
+
+        langBtns.forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+        i18nNodes.forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+        placeholderNodes.forEach((el) => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+
+        submitBtn.textContent = isSubmitting ? tr('submittingBtn') : tr('submitBtn');
+        updateSelectOptionLabels();
+        renderVisibleCards();
+        if (listingDialog.open && activeListing) renderDialogContent();
+      }
+
+      function showStatus(msg, type = 'info') {
+        statusBox.textContent = msg;
+        statusBox.className = `status-msg show ${type}`;
+      }
+
+      function esc(val = '') {
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function isSafeUrl(url) {
+        return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+      }
+
+      function getImages(item) {
+        const out = [];
+        let arr = item.image_urls;
+        if (typeof arr === 'string' && arr.trim()) {
+          try { arr = JSON.parse(arr); } catch { arr = []; }
+        }
+        if (Array.isArray(arr)) {
+          for (const u of arr) if (isSafeUrl(u) && !out.includes(u)) out.push(u);
+        }
+        if (isSafeUrl(item.image_url) && !out.includes(item.image_url)) out.unshift(item.image_url);
+        return out;
+      }
+
+      function formatPrice(price) {
+        const n = Number(price);
+        return Number.isNaN(n) ? `${esc(price)} ${tr('currency')}` : `${n.toLocaleString(T[lang].locale)} ${tr('currency')}`;
+      }
+
+      function renderVisibleCards() {
+        if (!filteredListings.length) {
+          listingsGrid.innerHTML = `<p class="meta">${esc(tr('noListings'))}</p>`;
+          loadMoreWrap.style.display = 'none';
+          return;
+        }
+
+        const dict = T[lang];
+        const slice = filteredListings.slice(0, visibleLimit);
+
+        listingsGrid.innerHTML = slice.map((item) => {
+          const imgs = getImages(item);
+          const first = imgs[0];
+          const mediaHtml = first
+            ? `<div class="card-media" data-open="${esc(item.id)}">
+                 <img class="card-img" src="${esc(first)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />
+                 ${imgs.length > 1 ? `<span class="photo-count-badge">📷 ${esc(tr('photosCount', { n: imgs.length }))}</span>` : ''}
+               </div>`
+            : `<div class="card-media" data-open="${esc(item.id)}">
+                 <div class="card-img" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;">${esc(tr('noImage'))}</div>
+               </div>`;
+
+          const cat = dict.categories[item.category] || item.category;
+          const gen = dict.genders[item.gender] || item.gender;
+          const wil = formatWilaya(resolveWilayaCode(item.wilaya));
+          const loc = [wil, item.commune].filter(Boolean).join(' — ');
+
+          const tags = [
+            cat && `<span class="tag">${esc(cat)}</span>`,
+            item.breed && `<span class="tag">${esc(item.breed)}</span>`,
+            item.age && `<span class="tag">${esc(tr('agePrefix'))}: ${esc(item.age)}</span>`,
+            gen && `<span class="tag">${esc(gen)}</span>`,
+            item.vaccinated && `<span class="tag">${esc(tr('vaccinatedTag'))}</span>`,
+            item.purebred && `<span class="tag">${esc(tr('purebredTag'))}</span>`,
+            item.delivery && `<span class="tag">${esc(tr('deliveryTag'))}</span>`
+          ].filter(Boolean).join('');
+
+          return `
+            <article class="card" id="listing-${esc(item.id)}">
+              ${mediaHtml}
+              <div class="card-body">
+                <div class="card-top">
+                  <h3 class="card-title" data-open="${esc(item.id)}">${esc(item.title)}</h3>
+                  <span class="price-tag">${formatPrice(item.price)}</span>
+                </div>
+                <div class="meta">${esc(loc)}</div>
+                <div class="tags">${tags}</div>
+                ${item.description ? `<p class="meta" style="margin:2px 0 0;">${esc(item.description)}</p>` : ''}
+                <div class="seller-box">
+                  <span>${esc(item.seller_name)}</span>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <button type="button" class="details-link-btn" data-open="${esc(item.id)}">${esc(tr('viewDetails'))}</button>
+                    <a href="tel:${esc(item.phone)}" style="color:var(--primary);text-decoration:none;">${esc(item.phone)}</a>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+
+        loadMoreWrap.style.display = filteredListings.length > visibleLimit ? 'block' : 'none';
+      }
+
+      function applyFilters(resetLimit = true) {
+        if (resetLimit) visibleLimit = PAGE_SIZE;
+        const q = searchInput.value.trim().toLowerCase();
+        const cat = categoryFilter.value;
+        const wil = wilayaFilter.value;
+
+        filteredListings = allListings.filter((item) => {
+          if (cat && item.category !== cat) return false;
+          const wCode = resolveWilayaCode(item.wilaya);
+          if (wil && wCode !== wil && item.wilaya !== wil) return false;
+          if (!q) return true;
+          const hay = [
+            item.title, item.category, T[lang]?.categories?.[item.category],
+            item.breed, item.wilaya, formatWilaya(wCode), item.commune, item.description
+          ].filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        renderVisibleCards();
+      }
+
+      async function loadListings() {
+        showStatus(tr('loadingListings'), 'info');
+        const cols = 'id,title,category,breed,age,gender,price,wilaya,commune,seller_name,phone,vaccinated,purebred,delivery,description,image_url,image_urls,created_at';
+        const url = `${SUPABASE_URL}/rest/v1/listings?select=${cols}&order=created_at.desc`;
+
+        try {
+          const res = await fetch(url, {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`
+            }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          allListings = await res.json();
+          statusBox.className = 'status-msg';
+          applyFilters(true);
+
+          const m = window.location.hash.match(/^#listing-(.+)$/);
+          if (m) {
+            const target = allListings.find((x) => String(x.id) === m[1]);
+            if (target) openDialog(target);
+          }
+        } catch (err) {
+          showStatus(tr('loadError', { msg: err.message }), 'error');
+        }
+      }
+
+      function compressImage(file) {
+        return new Promise((resolve) => {
+          if (file.type === 'image/gif') return resolve({ blob: file, ext: 'gif', type: 'image/gif' });
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            let { width: w, height: h } = img;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              const r = Math.min(MAX_DIM / w, MAX_DIM / h);
+              w = Math.round(w * r);
+              h = Math.round(h * r);
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            if (!ctx) return resolve({ blob: file, ext: 'jpg', type: file.type || 'image/jpeg' });
+            ctx.drawImage(img, 0, 0, w, h);
+            c.toBlob((blob) => {
+              if (!blob || blob.size >= file.size) resolve({ blob: file, ext: 'jpg', type: file.type || 'image/jpeg' });
+              else resolve({ blob, ext: 'jpg', type: 'image/jpeg' });
+            }, 'image/jpeg', 0.8);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve({ blob: file, ext: 'jpg', type: file.type || 'image/jpeg' });
+          };
+          img.src = objUrl;
+        });
+      }
+
+      async function uploadImageRest(file, idx, total) {
+        showStatus(tr('uploadingImage', { current: idx + 1, total }), 'info');
+        const { blob, ext, type } = await compressImage(file);
+        const clean = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 28) || 'img';
+        const path = `${Date.now()}-${idx + 1}-${clean}.${ext}`;
+
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': type,
+            'x-upsert': 'false'
+          },
+          body: blob
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(tr('uploadError', { msg: errText || res.status }));
+        }
+
+        return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+      }
+
+      function renderDialogContent() {
+        if (!activeListing) return;
+        const dict = T[lang];
+        const item = activeListing;
+        const imgs = getImages(item);
+        if (activePhotoIdx >= imgs.length) activePhotoIdx = 0;
+
+        dialogTitle.textContent = item.title || '';
+        const cat = dict.categories[item.category] || item.category || '—';
+        const gen = dict.genders[item.gender] || item.gender || '—';
+        const loc = [formatWilaya(resolveWilayaCode(item.wilaya)), item.commune].filter(Boolean).join(' — ') || '—';
+
+        const gallery = imgs.length
+          ? `<div class="gallery-stage">
+               <img class="gallery-main-img" src="${esc(imgs[activePhotoIdx])}" alt="${esc(item.title)}" />
+               ${imgs.length > 1 ? `<button type="button" class="gallery-nav gallery-prev" id="galPrev">‹</button><button type="button" class="gallery-nav gallery-next" id="galNext">›</button>` : ''}
+             </div>
+             ${imgs.length > 1 ? `<div class="gallery-thumbs">${imgs.map((s, i) => `<button type="button" class="gallery-thumb-btn ${i === activePhotoIdx ? 'active' : ''}" data-tidx="${i}"><img src="${esc(s)}" alt="" loading="lazy" /></button>`).join('')}</div>` : ''}`
+          : `<div class="gallery-stage" style="height:190px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;">${esc(tr('noImage'))}</div>`;
+
+        const tags = [
+          item.vaccinated && `<span class="tag">${esc(tr('vaccinatedTag'))}</span>`,
+          item.purebred && `<span class="tag">${esc(tr('purebredTag'))}</span>`,
+          item.delivery && `<span class="tag">${esc(tr('deliveryTag'))}</span>`
+        ].filter(Boolean).join('');
+
+        dialogBody.innerHTML = `
+          ${gallery}
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="price-tag" style="font-size:1rem;">${formatPrice(item.price)}</span>
+            <div class="tags">${tags}</div>
+          </div>
+          <div class="detail-specs">
+            <div><strong>${esc(tr('categoryLabel').replace('*','').trim())}:</strong> ${esc(cat)}</div>
+            <div><strong>${esc(tr('breedPrefix'))}:</strong> ${esc(item.breed || '—')}</div>
+            <div><strong>${esc(tr('agePrefix'))}:</strong> ${esc(item.age || '—')}</div>
+            <div><strong>${esc(tr('genderPrefix'))}:</strong> ${esc(gen)}</div>
+            <div><strong>${esc(tr('locationPrefix'))}:</strong> ${esc(loc)}</div>
+            <div><strong>${esc(tr('sellerPrefix'))}:</strong> ${esc(item.seller_name || '—')}</div>
+          </div>
+          ${item.description ? `<p style="margin:0;white-space:pre-line;">${esc(item.description)}</p>` : ''}
+          <div class="detail-actions">
+            ${item.phone ? `<a class="btn btn-primary" href="tel:${esc(item.phone)}">📞 ${esc(tr('callSeller'))} (${esc(item.phone)})</a>` : ''}
+            <button type="button" class="btn btn-secondary" id="shareBtn">🔗 ${esc(tr('shareListing'))}</button>
+          </div>`;
+
+        const prev = $('galPrev'), next = $('galNext'), share = $('shareBtn');
+        if (prev) prev.onclick = () => { activePhotoIdx = (activePhotoIdx - 1 + imgs.length) % imgs.length; renderDialogContent(); };
+        if (next) next.onclick = () => { activePhotoIdx = (activePhotoIdx + 1) % imgs.length; renderDialogContent(); };
+        dialogBody.querySelectorAll('[data-tidx]').forEach((b) => {
+          b.onclick = () => { activePhotoIdx = Number(b.dataset.tidx) || 0; renderDialogContent(); };
+        });
+        if (share) {
+          share.onclick = async () => {
+            const url = `${location.origin}${location.pathname}#listing-${item.id}`;
+            try {
+              if (navigator.share) await navigator.share({ title: item.title, url });
+              else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showStatus(tr('linkCopied'), 'success'); }
+            } catch {}
+          };
+        }
+      }
+
+      function openDialog(item, trigger = null) {
+        activeListing = item;
+        activePhotoIdx = 0;
+        lastTrigger = trigger;
+        renderDialogContent();
+        if (typeof listingDialog.showModal === 'function') listingDialog.showModal();
+        else listingDialog.setAttribute('open', '');
+      }
+
+      function closeDialog() {
+        if (typeof listingDialog.close === 'function') listingDialog.close();
+        else listingDialog.removeAttribute('open');
+        activeListing = null;
+        if (lastTrigger?.focus) lastTrigger.focus();
+        lastTrigger = null;
+      }
+
+      function rebuildPreviews() {
+        previewUrls.forEach((u) => URL.revokeObjectURL(u));
+        previewUrls = selectedFiles.map((f) => URL.createObjectURL(f));
+        imagePreviewStrip.innerHTML = previewUrls.map((u, i) => `
+          <div class="preview-thumb">
+            <img src="${esc(u)}" alt="" />
+            <button type="button" class="preview-remove" data-ridx="${i}">×</button>
+          </div>`).join('');
+      }
+
+      function addIncomingFiles(fileList, inputEl) {
+        for (const f of Array.from(fileList || [])) {
+          if (!f.type?.startsWith('image/')) { showStatus(tr('invalidImageType'), 'error'); continue; }
+          if (f.size > MAX_FILE_BYTES) { showStatus(tr('imageTooLarge'), 'error'); continue; }
+          if (selectedFiles.length >= MAX_IMAGES) { showStatus(tr('tooManyImages', { max: MAX_IMAGES }), 'error'); break; }
+          selectedFiles.push(f);
+        }
+        if (inputEl) inputEl.value = '';
+        rebuildPreviews();
+      }
+
+      langBtns.forEach((b) => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+
+      $('toggleFormBtn').addEventListener('click', () => {
+        ensureFormSelectsBuilt();
+        formPanel.classList.toggle('active');
+      });
+
+      $('cancelFormBtn').addEventListener('click', () => formPanel.classList.remove('active'));
+      $('closeDialogBtn').addEventListener('click', closeDialog);
+      listingDialog.addEventListener('click', (e) => { if (e.target === listingDialog) closeDialog(); });
+
+      listingsGrid.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-open]');
+        if (!trigger) return;
+        const found = allListings.find((x) => String(x.id) === String(trigger.dataset.open));
+        if (found) openDialog(found, trigger);
+      });
+
+      $('loadMoreBtn').addEventListener('click', () => {
+        visibleLimit += PAGE_SIZE;
+        renderVisibleCards();
+      });
+
+      openCameraBtn.addEventListener('click', () => {
+        if (selectedFiles.length >= MAX_IMAGES) {
+          showStatus(tr('tooManyImages', { max: MAX_IMAGES }), 'error');
+          return;
+        }
+        cameraFileInput.value = '';
+        cameraFileInput.click();
+      });
+
+      imageFileInput.addEventListener('change', () => addIncomingFiles(imageFileInput.files, imageFileInput));
+      cameraFileInput.addEventListener('change', () => addIncomingFiles(cameraFileInput.files, cameraFileInput));
+
+      imagePreviewStrip.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-ridx]');
+        if (!b) return;
+        selectedFiles.splice(Number(b.dataset.ridx), 1);
+        rebuildPreviews();
+      });
+
+      listingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = tr('submittingBtn');
+
+        try {
+          const urls = [];
+          for (let i = 0; i < selectedFiles.length; i++) {
+            urls.push(await uploadImageRest(selectedFiles[i], i, selectedFiles.length));
+          }
+
+          const payload = {
+            title: $('title').value.trim(),
+            category: categorySelect.value,
+            breed: $('breed').value.trim() || null,
+            age: $('age').value.trim() || null,
+            gender: genderSelect.value || null,
+            price: Number($('price').value || 0),
+            wilaya: formatWilaya(wilayaSelect.value, 'ar'),
+            commune: $('commune').value.trim() || null,
+            seller_name: $('seller_name').value.trim(),
+            phone: $('phone').value.trim(),
+            vaccinated: $('vaccinated').checked,
+            purebred: $('purebred').checked,
+            delivery: $('delivery').checked,
+            description: $('description').value.trim() || null,
+            image_url: urls[0] || null,
+            image_urls: urls
+          };
+
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/listings`, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(tr('saveError', { msg: errText || res.status }));
+          }
+
+          listingForm.reset();
+          selectedFiles = [];
+          rebuildPreviews();
+          formPanel.classList.remove('active');
+          wilayaSelect.value = '12';
+          showStatus(tr('publishSuccess'), 'success');
+          await loadListings();
+        } catch (err) {
+          showStatus(err.message || tr('genericError'), 'error');
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = tr('submitBtn');
+        }
+      });
+
+      let searchTimer;
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => applyFilters(true), 140);
+      });
+      categoryFilter.addEventListener('change', () => applyFilters(true));
+      wilayaFilter.addEventListener('change', () => applyFilters(true));
+
+      let deferredPrompt;
+      const installBanner = $('install-banner');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.style.display = 'flex';
+      });
+      $('install-btn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBanner.style.display = 'none';
+      });
+      $('dismiss-install').addEventListener('click', () => { installBanner.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { installBanner.style.display = 'none'; deferredPrompt = null; });
+
+      initFilterSelectsOnce();
+      applyLanguage(lang);
+      loadListings();
+    })();
+  </script>
+</body>
+</html>
